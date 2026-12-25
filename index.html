@@ -452,7 +452,7 @@
   </div>
 </footer>
 
-<audio id="bgmAudio" src="assets/bgm.mp3" loop preload="metadata"></audio>
+<audio id="bgmAudio" src="assets/bgm.mp3" loop preload="auto" autoplay playsinline></audio>
 <div class="bgm" id="bgmBox">
   <button id="bgmToggle" type="button" aria-label="播放或暂停背景音乐">♪</button>
   <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -475,7 +475,9 @@
   function start() {
     if (userOff) return;
     var p = audio.play();
-    if (p && p.catch) p.catch(function () { render(false); });
+    if (p && p.then) {
+      p.then(function () { render(true); }).catch(function () { render(false); });
+    }
   }
 
   btn.addEventListener('click', function (e) {
@@ -483,7 +485,7 @@
     if (audio.paused) {
       userOff = false;
       try { localStorage.setItem(KEY, 'on'); } catch (_) {}
-      audio.play().then(function () { render(true); }).catch(function () {});
+      start();
     } else {
       userOff = true;
       try { localStorage.setItem(KEY, 'off'); } catch (_) {}
@@ -495,13 +497,31 @@
   audio.addEventListener('play', function () { render(true); });
   audio.addEventListener('pause', function () { render(false); });
 
-  // 浏览器禁止有声自动播放：首次点击页面任意位置时起播（点按钮除外，按钮自行处理）
   if (!userOff) {
-    document.addEventListener('pointerdown', function once(e) {
-      if (e.target && e.target.closest && e.target.closest('.bgm')) return;
-      start();
-    }, { once: true });
+    // 常规自动播放 + 各浏览器/内置 WebView 的延迟起播时机
     start();
+    ['loadedmetadata', 'canplay', 'canplaythrough'].forEach(function (ev) {
+      audio.addEventListener(ev, start);
+    });
+    window.addEventListener('pageshow', start);
+    window.addEventListener('focus', start);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) start();
+    });
+    // 微信 / QQ 内置浏览器桥接
+    document.addEventListener('WeixinJSBridgeReady', start, false);
+    document.addEventListener('YixinJSBridgeReady', start, false);
+    if (window.WeixinJSBridge) start();
+
+    // 极少数浏览器禁止无交互有声播放：首次触碰页面时立刻补播，不弹提示、不要求点按钮
+    function gestureKick(e) {
+      if (e.target && e.target.closest && e.target.closest('.bgm')) return;
+      if (!audio.paused) return;
+      start();
+    }
+    ['pointerdown', 'touchstart', 'keydown', 'scroll'].forEach(function (ev) {
+      window.addEventListener(ev, gestureKick, { once: true, passive: true });
+    });
   }
   render(false);
 })();
