@@ -41,6 +41,9 @@
   }
   .wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:0 26px}
 
+  /* ---------- 人像背景（移动端） ---------- */
+  .photo-bg{display:none}
+
   /* ---------- 顶栏 ---------- */
   .topbar{
     position:sticky;top:0;z-index:20;
@@ -243,20 +246,54 @@
   }
 
   @media (max-width:860px){
-    .hero-grid{grid-template-columns:1fr;gap:38px}
-    .portrait{max-width:300px;margin:0 auto}
+    .wrap{padding:0 20px}
+
+    /* 证件照作为固定淡背景，不再占用首屏纵向空间 */
+    .photo-bg{
+      display:block;position:fixed;inset:0;z-index:0;pointer-events:none;
+      background:url("assets/portrait.jpg") center 6%/cover no-repeat;
+      opacity:.17;
+      -webkit-mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.82) 46%,rgba(0,0,0,.28) 82%,transparent 100%);
+      mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.82) 46%,rgba(0,0,0,.28) 82%,transparent 100%);
+    }
+    .photo-bg::after{
+      content:"";position:absolute;inset:0;
+      background:linear-gradient(180deg,rgba(247,242,232,.28) 0%,rgba(247,242,232,.62) 52%,var(--paper) 100%);
+    }
+
+    .hero{padding:46px 0 42px}
+    .hero-grid{grid-template-columns:1fr;gap:0}
+    .portrait{display:none}
+    .eyebrow{font-size:12px;letter-spacing:.32em;margin-bottom:18px}
+    h1{font-size:clamp(52px,16vw,68px)}
+    .lede{font-size:15px;line-height:1.8;margin-top:16px}
+    .facts{gap:8px;margin-top:22px}
+    .facts li{font-size:12px;padding:5px 12px}
+    .cta{flex-direction:column;align-items:stretch;gap:11px;margin-top:28px}
+    .cta .btn{justify-content:center;padding:13px 20px}
+
+    section{padding:46px 0}
+    .sec-head{margin-bottom:24px}
+    .sec-head h2{font-size:21px}
     .cards,.tiles,.shots{grid-template-columns:1fr}
-    .shots{gap:26px}
-    .aside{grid-template-columns:1fr;gap:24px}
-    .row{grid-template-columns:44px 1fr 20px;grid-template-areas:"idx name arrow" ". desc .";row-gap:6px}
+    .cards{gap:14px}
+    .card{padding:24px 22px}
+    .shots{gap:24px}
+    .aside{grid-template-columns:1fr;gap:22px;padding:26px 22px}
+    .row{
+      grid-template-columns:40px 1fr 20px;grid-template-areas:"idx name arrow" ". desc .";
+      row-gap:5px;padding:21px 4px;gap:12px;
+    }
+    .row .name{font-size:20px}
     .row .idx{grid-area:idx}.row .name{grid-area:name}.row .desc{grid-area:desc}.row .arrow{grid-area:arrow}
     nav{display:none}
-    .hero{padding:56px 0 52px}
-    section{padding:52px 0}
+    footer{padding:42px 0 88px}
   }
 </style>
 </head>
 <body>
+
+<div class="photo-bg" aria-hidden="true"></div>
 
 <header class="topbar">
   <div class="wrap">
